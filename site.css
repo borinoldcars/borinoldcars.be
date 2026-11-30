@@ -396,3 +396,28 @@ a.sponsor:hover img { transform: translateY(-3px); }
 .lb-open { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #2f2118; background: #d9bb8d; padding: 9px 16px; border-radius: 10px; font-weight: bold; text-decoration: none; font-size: .95rem; }
 .lb-mp4 { max-width: 94vw; max-height: 82vh; background: #000; border-radius: 6px; }
 .lb-video { width: min(92vw, 1100px); aspect-ratio: 16 / 9; max-height: 85vh; border: 0; background: #000; }
+
+/* Encart « à la une » de l'agenda (encart.json) : bloc brun café, accents dorés. */
+.encart { display: grid; gap: 22px; margin-bottom: 28px; padding: 22px; background: #2f2118; color: #f1e4cc; border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(47, 33, 24, .25); outline: 1px solid rgba(217, 187, 141, .45); outline-offset: -8px; }
+.encart .kicker { color: #d9bb8d; }
+.encart h3 { margin: 0 0 .5em; font-size: clamp(1.4rem, 3.5vw, 1.9rem); line-height: 1.2; color: #fff7e8; }
+.encart p { margin: 0 0 1em; }
+.encart-poster { padding: 0; border: 0; background: none; cursor: zoom-in; width: 120px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.encart-poster img { width: 100%; display: block; }
+.encart-infos { display: grid; gap: 8px; margin: 0 0 18px; }
+.encart-infos div { display: flex; gap: 10px; }
+.encart-infos dt { flex: none; width: 108px; color: #d9bb8d; font-weight: 700; }
+.encart-infos dd { margin: 0; }
+.encart .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.encart .btn.outline { color: #f1e4cc; border-color: #d9bb8d; }
+.encart-times { background: rgba(217, 187, 141, .1); border: 1px solid rgba(217, 187, 141, .3); border-radius: 10px; padding: 16px 18px; }
+.encart-times ol { list-style: none; margin: 0 0 10px; padding: 0; }
+.encart-times li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(217, 187, 141, .25); }
+.encart-times li:last-child { border-bottom: 0; }
+.encart-times time { flex: none; width: 48px; color: #d9bb8d; font-weight: 700; }
+.encart-times .small { color: #d8c8ac; margin: 0; }
+@media (min-width: 900px) {
+  .encart { grid-template-columns: 170px minmax(0, 1fr) 290px; padding: 30px; gap: 30px; align-items: start; }
+  .encart-poster { width: 100%; }
+}

@@ -36,6 +36,9 @@ Site vitrine public du club **Borin'Old Cars** : https://borinoldcars.be
   en MP4 lisible partout (les vidéos d'iPhone HEVC/HDR ne passent pas dans les navigateurs) et les range
   dans `videos/` avec une image d'aperçu. En attendant la conversion, le site utilise le lecteur Drive.
   Limite : une vidéo convertie doit faire moins de 90 Mo (environ 10 minutes en 720p).
+- Encart « à la une » de l'agenda : `encart.json` (`evenement` = id de la sortie, `kicker`, `titre`, `texte`,
+  `infos` [[libellé, valeur]], `horaires_titre`, `horaires` [[heure, lieu]], `note`). Il s'affiche en tête de l'agenda
+  avec l'affiche et le bouton d'inscription de la sortie, et disparaît tout seul une fois la sortie passée.
 - Actualités : `actus.json` (`date` AAAA-MM-JJ, `titre`, `texte`, `image` facultative dans `actus/`, `lien` et
   `lien_texte` facultatifs, `liens` : liste de liens externes `{texte, url}` ; un lien `#album-…` mène à un album). Elles s'affichent toutes sur la page « Actualités du club »
   (menu Actualités, `#actualites`), de la plus récente à la plus ancienne.

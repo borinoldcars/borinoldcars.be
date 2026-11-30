@@ -1,0 +1,27 @@
+{
+ "evenement": "2026-12-18-dour-by-lights",
+ "kicker": "Vendredi 18 décembre · À ne pas manquer",
+ "titre": "Dour by Lights : le parcours est dévoilé",
+ "texte": "Une parade de véhicules anciens décorés de guirlandes lumineuses traverse l'entité de Dour : de Blaugies jusqu'au centre de Dour, en passant par Petit-Dour, Wihéries et Élouges, pour rejoindre la parade de Noël de la commune. Participez avec votre véhicule ou sortez sur le pas de votre porte pour l'admirer !",
+ "infos": [
+  ["Accueil", "17h15, place de Blaugies"],
+  ["Départ", "18h00"],
+  ["Parcours", "25,6 km · 37 rues"],
+  ["Participation", "5 € par véhicule, une boisson et une surprise comprises"],
+  ["Places", "limitées : ne tardez pas à vous inscrire"]
+ ],
+ "horaires_titre": "Heures de passage",
+ "horaires": [
+  ["18h00", "Départ place de Blaugies"],
+  ["18h10", "Rue du Trieu"],
+  ["18h15", "Rue du Tombois"],
+  ["18h20", "Rond-point du Belvédère"],
+  ["18h25", "Rue des Chênes"],
+  ["18h30", "Rue du Stade"],
+  ["18h35", "Rue d'Élouges"],
+  ["18h40", "Rue Aimeries"],
+  ["18h45", "Rue de Bavay"],
+  ["18h50", "Rue de Moranfayt (stade)"]
+ ],
+ "note": "Horaires donnés à quelques minutes près : couvrez-vous bien et ouvrez l'œil ✨"
+}

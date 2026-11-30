@@ -306,6 +306,30 @@
     };
   }
 
+  // Encart « à la une » de l'agenda (encart.json de ce dépôt), affiché jusqu'au jour de la sortie liée.
+  function renderEncart() {
+    const e = D.encart || {}, box = $("#encart");
+    const ev = D.events.find((x) => x.id === e.evenement);
+    if (!e.titre || !ev || isPast(ev)) { box.hidden = true; return; }
+    const form = isUrl(ev.inscription) ? signupButton(ev, ev.inscription).replace(`class="btn"`, `class="btn gold"`) : "";
+    box.innerHTML = `<article class="encart">
+        ${ev.image ? `<button class="encart-poster" data-zoom="${esc(ev.image)}" aria-label="Agrandir l'affiche"><img referrerpolicy="no-referrer" src="${esc(ev.image)}" alt="Affiche : ${esc(ev.titre)}" onerror="this.parentNode.remove()"></button>` : ""}
+        <div class="encart-body">
+          ${e.kicker ? `<p class="kicker">${esc(e.kicker)}</p>` : ""}
+          <h3>${esc(e.titre)}</h3>
+          ${e.texte ? `<p>${esc(e.texte)}</p>` : ""}
+          ${(e.infos || []).length ? `<dl class="encart-infos">${e.infos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+          <div class="actions">${form}<a class="btn outline" href="${link("sortie", ev.id)}">Voir la sortie</a></div>
+        </div>
+        ${(e.horaires || []).length ? `<div class="encart-times"><p class="kicker">${esc(e.horaires_titre || "Horaires")}</p>
+          <ol>${e.horaires.map(([h, l]) => `<li><time>${esc(h)}</time><span>${esc(l)}</span></li>`).join("")}</ol>
+          ${e.note ? `<p class="small">${esc(e.note)}</p>` : ""}</div>` : ""}
+      </article>`;
+    box.hidden = false;
+    const z = $("[data-zoom]", box);
+    if (z) z.addEventListener("click", () => openPhotos([z.dataset.zoom], 0));
+  }
+
   function renderSponsors(data) {
     const list = (data && data.sponsors) || [];
     if (!list.length) return;
@@ -642,7 +666,9 @@
   const affiches = fetch("affiches/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const videos = fetch("videos/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const actus = fetch("actus.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  Promise.all(["config", "members", "events", "photos", "boutique"].map(load).concat(roadbooks, portraits, affiches, videos, actus)).then((all) => {
+  const encart = fetch("encart.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  Promise.all(["config", "members", "events", "photos", "boutique"].map(load).concat(roadbooks, portraits, affiches, videos, actus, encart)).then((all) => {
+    D.encart = all.pop() || {};
     D.actus = all.pop() || {};
     D.videos = all.pop() || {};
     D.affiches = all.pop() || {};
@@ -651,6 +677,7 @@
     prepare(...all);
     // Une partie en erreur n'empêche pas le reste de s'afficher.
     try { renderHome(); } catch (e) { console.error(e); }
+    try { renderEncart(); } catch (e) { console.error(e); }
     ready = true;
     route();
   });
