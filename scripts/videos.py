@@ -2,7 +2,7 @@
 
 Les vidéos d'iPhone (HEVC, souvent HDR) ne s'affichent pas dans la plupart des navigateurs :
 on entend le son mais l'image reste noire. Ce script lit les albums de l'application
-(photos.json) et l'encart de l'agenda (encart.json), télécharge chaque vidéo publique, la convertit en MP4 H.264 (1280 px max,
+(photos.json), les vidéos de l'agenda (events.json) et l'encart (encart.json), télécharge chaque vidéo publique, la convertit en MP4 H.264 (1280 px max,
 couleurs HDR ramenées en standard) avec une image d'aperçu, puis écrit videos/index.json
 ("id-du-fichier-Drive": {"mp4": "videos/id.mp4", "poster": "videos/id.jpg"}).
 Une vidéo déjà convertie n'est pas refaite.
@@ -10,6 +10,7 @@ Une vidéo déjà convertie n'est pas refaite.
 import html, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
 
 PHOTOS = "https://borinoldcars.github.io/app/data/photos.json"
+EVENTS = "https://borinoldcars.github.io/app/data/events.json"
 OUT = "videos"
 MAX_MB = 90  # limite GitHub : 100 Mo par fichier
 
@@ -70,6 +71,12 @@ def main():
     index_path = os.path.join(OUT, "index.json")
     index = json.load(open(index_path)) if os.path.exists(index_path) else {}
     ids = [v for a in albums for v in (a.get("videos") or [])]
+    # Vidéos de l'agenda (colonne « Vidéo » du Sheet) : lues aussi par l'application.
+    try:
+        with get(EVENTS) as r:
+            ids += [e["video"] for e in json.load(r).get("events", []) if e.get("video") and e["video"] not in ids]
+    except Exception as e:
+        print("agenda illisible", e, file=sys.stderr)
     # Vidéo de l'encart « à la une » de l'agenda (encart.json de ce dépôt).
     if os.path.exists("encart.json"):
         extra = json.load(open("encart.json")).get("video")
