@@ -51,7 +51,7 @@
   ];
 
   // ---------- Données ----------
-  const D = { cfg: {}, members: {}, events: [], albums: [], shop: {}, cars: [], roadbooks: {}, portraits: {}, affiches: {}, videos: {} };
+  const D = { cfg: {}, members: {}, events: [], albums: [], shop: {}, cars: [], roadbooks: {}, portraits: {}, affiches: {}, videos: {}, parcours: {} };
 
   function prepare(cfg, members, events, photos, shop) {
     D.cfg = cfg; D.members = members; D.shop = shop;
@@ -333,7 +333,8 @@
         </div>
         ${(e.horaires || []).length ? `<div class="encart-times"><p class="kicker">${esc(e.horaires_titre || "Horaires")}</p>
           <ol>${e.horaires.map(([h, l]) => `<li><time>${esc(h)}</time><span>${esc(l)}</span></li>`).join("")}</ol>
-          ${e.note ? `<p class="small">${esc(e.note)}</p>` : ""}</div>` : ""}
+          ${e.note ? `<p class="small">${esc(e.note)}</p>` : ""}
+          ${((D.parcours[ev.id] || {}).rues || []).length ? `<p class="small"><a href="${link("sortie", ev.id)}">Les ${D.parcours[ev.id].rues.length} rues du parcours ›</a></p>` : ""}</div>` : ""}
       </article>`;
     box.hidden = false;
     const z = $("[data-zoom]", box);
@@ -401,12 +402,24 @@
               ${D.roadbooks[ev.id] ? `<a class="btn outline" href="${link("roadbook", ev.id)}">Road book</a>` : ""}
             </div>
           </div>
-        </article>`,
+        </article>
+        ${routeList(D.parcours[ev.id])}`,
       bind(root) {
         const z = $("[data-zoom]", root);
         if (z) z.addEventListener("click", () => openPhotos([z.dataset.zoom], 0));
       },
     };
+  }
+
+  // Rues traversées par une sortie (parcours.json de l'application), dans l'ordre, avec les heures de passage.
+  function routeList(p) {
+    if (!p || !(p.rues || []).length) return "";
+    return `<section class="route-list" id="rues">
+        <p class="kicker">Le parcours</p>
+        <h2>${esc(p.titre || "Les rues traversées")}</h2>
+        ${p.texte ? `<p class="muted">${esc(p.texte)}</p>` : ""}
+        <ol>${p.rues.map(([rue, h]) => `<li><span>${esc(rue)}</span>${h ? `<time>${esc(h)}</time>` : ""}</li>`).join("")}</ol>
+      </section>`;
   }
 
   function pageCars() {
@@ -677,7 +690,8 @@
   const videos = fetch("videos/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const actus = fetch("actus.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const encart = fetch("encart.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  Promise.all(["config", "members", "events", "photos", "boutique"].map(load).concat(roadbooks, portraits, affiches, videos, actus, encart)).then((all) => {
+  Promise.all(["config", "members", "events", "photos", "boutique"].map(load).concat(roadbooks, portraits, affiches, videos, actus, encart, load("parcours"))).then((all) => {
+    D.parcours = all.pop() || {};
     D.encart = all.pop() || {};
     D.actus = all.pop() || {};
     D.videos = all.pop() || {};

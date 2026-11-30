@@ -309,6 +309,15 @@ p { margin: 0 0 1em; }
 .facts dt { color: var(--muted); font-size: .9rem; }
 .facts dd { margin: 0; font-weight: 700; min-width: 0; }
 .facts a { color: var(--brass); }
+/* Rues traversées par une sortie (parcours.json de l'application). */
+.route-list { margin-top: 36px; padding: 22px 24px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.route-list h2 { margin: 0 0 .3em; }
+.route-list ol { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: rue; columns: 2 280px; column-gap: 36px; }
+.route-list li { counter-increment: rue; display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.route-list li::before { content: counter(rue) "."; min-width: 1.8em; text-align: right; color: var(--muted); font-size: .85rem; }
+.route-list li span { flex: 1; }
+.route-list li time { font-weight: 700; color: var(--brass); white-space: nowrap; }
+.encart-times a { color: #d9bb8d; }
 .story { max-width: 62ch; }
 .detail .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 8px 0 12px; }
 .version { font-style: italic; color: var(--brass); font-size: 1.15rem; margin-top: -.3em; }
