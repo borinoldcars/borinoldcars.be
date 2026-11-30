@@ -421,3 +421,6 @@ a.sponsor:hover img { transform: translateY(-3px); }
   .encart { grid-template-columns: 170px minmax(0, 1fr) 290px; padding: 30px; gap: 30px; align-items: start; }
   .encart-poster { width: 100%; }
 }
+.encart-video { margin-top: 22px; }
+.encart-video video, .encart-video iframe { display: block; width: 100%; max-height: 70vh; border: 0; border-radius: 10px; background: #000; }
+.encart-video iframe { aspect-ratio: 16 / 9; }

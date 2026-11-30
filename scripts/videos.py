@@ -2,7 +2,7 @@
 
 Les vidéos d'iPhone (HEVC, souvent HDR) ne s'affichent pas dans la plupart des navigateurs :
 on entend le son mais l'image reste noire. Ce script lit les albums de l'application
-(photos.json), télécharge chaque vidéo publique, la convertit en MP4 H.264 (1280 px max,
+(photos.json) et l'encart de l'agenda (encart.json), télécharge chaque vidéo publique, la convertit en MP4 H.264 (1280 px max,
 couleurs HDR ramenées en standard) avec une image d'aperçu, puis écrit videos/index.json
 ("id-du-fichier-Drive": {"mp4": "videos/id.mp4", "poster": "videos/id.jpg"}).
 Une vidéo déjà convertie n'est pas refaite.
@@ -69,7 +69,13 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     index_path = os.path.join(OUT, "index.json")
     index = json.load(open(index_path)) if os.path.exists(index_path) else {}
-    for fid in [v for a in albums for v in (a.get("videos") or [])]:
+    ids = [v for a in albums for v in (a.get("videos") or [])]
+    # Vidéo de l'encart « à la une » de l'agenda (encart.json de ce dépôt).
+    if os.path.exists("encart.json"):
+        extra = json.load(open("encart.json")).get("video")
+        if extra and extra not in ids:
+            ids.append(extra)
+    for fid in ids:
         mp4, jpg = f"{OUT}/{fid}.mp4", f"{OUT}/{fid}.jpg"
         if fid in index and os.path.exists(mp4):
             continue

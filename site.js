@@ -306,6 +306,12 @@
     };
   }
 
+  // Vidéo de l'encart : copie MP4 du site (robot « Conversion des vidéos »), sinon le lecteur Drive.
+  function encartVideo(id) {
+    const v = D.videos[id];
+    return v ? `<video controls playsinline preload="none" poster="${esc(v.poster)}" src="${esc(v.mp4)}"></video>`
+      : `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" title="Vidéo du parcours" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  }
   // Encart « à la une » de l'agenda (encart.json de ce dépôt), affiché jusqu'au jour de la sortie liée.
   function renderEncart() {
     const e = D.encart || {}, box = $("#encart");
@@ -320,6 +326,7 @@
           ${e.texte ? `<p>${esc(e.texte)}</p>` : ""}
           ${(e.infos || []).length ? `<dl class="encart-infos">${e.infos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
           <div class="actions">${form}<a class="btn outline" href="${link("sortie", ev.id)}">Voir la sortie</a></div>
+          ${e.video ? `<div class="encart-video">${e.video_titre ? `<p class="kicker">${esc(e.video_titre)}</p>` : ""}${encartVideo(e.video)}</div>` : ""}
         </div>
         ${(e.horaires || []).length ? `<div class="encart-times"><p class="kicker">${esc(e.horaires_titre || "Horaires")}</p>
           <ol>${e.horaires.map(([h, l]) => `<li><time>${esc(h)}</time><span>${esc(l)}</span></li>`).join("")}</ol>
