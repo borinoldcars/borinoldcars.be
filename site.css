@@ -423,4 +423,5 @@ a.sponsor:hover img { transform: translateY(-3px); }
 }
 .encart-video { margin-top: 22px; }
 .encart-video video, .encart-video iframe { display: block; width: 100%; max-height: 70vh; border: 0; border-radius: 10px; background: #000; }
+.encart-video video { width: auto; max-width: 100%; height: auto; margin: 0 auto; }
 .encart-video iframe { aspect-ratio: 16 / 9; }
