@@ -228,9 +228,12 @@
     set("photos", n ? n.toLocaleString("fr-BE") : "—");
 
     // Agenda : prochaines sorties, sinon les dernières.
-    const upcoming = D.events.filter((e) => !isPast(e));
-    const list = upcoming.length ? upcoming.slice(0, 6) : D.events.slice(-3).reverse();
-    $("#events").innerHTML = list.length
+    // La sortie mise en avant dans l'encart (encart.json) n'est pas répétée en carte juste en dessous.
+    const featured = D.encart && D.encart.titre ? D.encart.evenement : "";
+    const upcoming = D.events.filter((e) => !isPast(e) && e.id !== featured);
+    const shown = featured && D.events.some((e) => e.id === featured && !isPast(e));
+    const list = upcoming.length ? upcoming.slice(0, 6) : shown ? [] : D.events.slice(-3).reverse();
+    $("#events").innerHTML = shown && !list.length ? "" : list.length
       ? (upcoming.length ? "" : '<p class="muted wide">Pas de sortie annoncée pour le moment. Nos dernières sorties :</p>') + list.map((ev, i) => eventCard(ev, upcoming.length && i === 0)).join("")
       : '<p class="muted">L\'agenda sera bientôt publié.</p>';
 
