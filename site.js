@@ -553,7 +553,7 @@
 
   const ADHESION_FORM = "OD46PM";
   function pageAdhesion() {
-    const email = D.cfg.email || "borinoldcars@gmail.com";
+    const email = D.cfg.email || "contact@borinoldcars.be";
     return {
       title: "Adhésion",
       html: `${back("#contact", "Accueil")}
