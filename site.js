@@ -51,6 +51,10 @@
   ];
 
   // ---------- Données ----------
+  // Bannière des fêtes (index.html) : visible jusqu'au 6 janvier 2027 inclus.
+  const fetes = document.getElementById("fetes");
+  if (fetes && new Date() < new Date(2027, 0, 7)) fetes.hidden = false;
+
   const D = { cfg: {}, members: {}, events: [], albums: [], shop: {}, cars: [], roadbooks: {}, portraits: {}, affiches: {}, videos: {}, parcours: {} };
 
   function prepare(cfg, members, events, photos, shop) {
