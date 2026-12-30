@@ -38,6 +38,9 @@
   }
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const isPast = (ev) => parseDate(ev.date) < today();
+  // Sortie de l'encart réservée d'abord aux membres (encart.json « public_le ») : pas de bouton d'inscription sur le site avant cette date.
+  const membersOnly = (ev) => { const e = D.encart || {}; return !!(e.public_le && e.evenement === ev.id && today() < parseDate(e.public_le)); };
+  const membersNote = () => `<span class="btn-soon">${esc((D.encart || {}).mention_membres || "Réservations ouvertes aux membres")}</span>`;
 
   const carName = (v) => [v.marque, v.modele].filter(Boolean).join(" ") || "Véhicule";
   // Vitrine publique : prénom et initiale du nom.
@@ -101,7 +104,7 @@
   // ---------- Éléments réutilisés ----------
   function eventCard(ev, isNext) {
     const past = isPast(ev);
-    const form = !past && isUrl(ev.inscription) ? ev.inscription : "";
+    const form = !past && !membersOnly(ev) && isUrl(ev.inscription) ? ev.inscription : "";
     const album = past && albumOfEvent(ev);
     const hours = [ev.heure, ev.fin].filter(Boolean).join(" – ");
     return `<article class="event${isNext ? " next" : ""}${past ? " past" : ""}">
@@ -324,7 +327,7 @@
     const e = D.encart || {}, box = $("#encart");
     const ev = D.events.find((x) => x.id === e.evenement);
     if (!e.titre || !ev || isPast(ev)) { box.hidden = true; return; }
-    const form = isUrl(ev.inscription) ? signupButton(ev, ev.inscription).replace(`class="btn"`, `class="btn gold"`) : "";
+    const form = membersOnly(ev) ? membersNote() : isUrl(ev.inscription) ? signupButton(ev, ev.inscription).replace(`class="btn"`, `class="btn gold"`) : "";
     box.innerHTML = `<article class="encart">
         ${ev.image ? `<button class="encart-poster" data-zoom="${esc(ev.image)}" aria-label="Agrandir l'affiche"><img referrerpolicy="no-referrer" src="${esc(ev.image)}" alt="Affiche : ${esc(ev.titre)}" onerror="this.parentNode.remove()"></button>` : ""}
         <div class="encart-body">
@@ -335,7 +338,7 @@
           <div class="actions">${form}<a class="btn outline" href="${link("sortie", ev.id)}">Voir la sortie</a></div>
           ${e.video ? `<div class="encart-video">${e.video_titre ? `<p class="kicker">${esc(e.video_titre)}</p>` : ""}${encartVideo(e.video)}</div>` : ""}
         </div>
-        ${(e.horaires || []).length ? `<div class="encart-times"><p class="kicker">${esc(e.horaires_titre || "Horaires")}</p>
+        ${(e.horaires || []).length ? `<div class="encart-times${e.horaires.some(([h]) => h.length > 5) ? " menu" : ""}"><p class="kicker">${esc(e.horaires_titre || "Horaires")}</p>
           <ol>${e.horaires.map(([h, l]) => `<li><time>${esc(h)}</time><span>${esc(l)}</span></li>`).join("")}</ol>
           ${e.note ? `<p class="small">${esc(e.note)}</p>` : ""}
           ${((D.parcours[ev.id] || {}).rues || []).length ? `<p class="small"><a href="${link("sortie", ev.id)}">Les ${D.parcours[ev.id].rues.length} rues du parcours ›</a></p>` : ""}</div>` : ""}
@@ -380,7 +383,7 @@
     const ev = D.events.find((e) => e.id === id);
     if (!ev) return { title: "Sortie", html: notFound("#sorties", "Agenda", "Sortie") };
     const past = isPast(ev);
-    const form = !past && isUrl(ev.inscription) ? ev.inscription : "";
+    const form = !past && !membersOnly(ev) && isUrl(ev.inscription) ? ev.inscription : "";
     const album = albumOfEvent(ev);
     const hours = ev.heure ? (ev.fin ? `de ${ev.heure} à ${ev.fin}` : `à partir de ${ev.heure}`) : "";
     const maps = ev.lieu ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.lieu)}` : "";
@@ -401,7 +404,7 @@
             </dl>
             ${ev.description ? `<p class="story">${esc(ev.description).replace(/\n/g, "<br>")}</p>` : ""}
             <div class="actions">
-              ${form ? signupButton(ev, form) : ""}
+              ${form ? signupButton(ev, form) : (!past && membersOnly(ev) ? membersNote() : "")}
               ${album ? `<a class="btn outline" href="${link("album", album.id)}">Voir les photos (${pics(album).length || "album"})</a>` : ""}
               ${D.roadbooks[ev.id] ? `<a class="btn outline" href="${link("roadbook", ev.id)}">Road book</a>` : ""}
             </div>
@@ -612,6 +615,9 @@
     const ev = D.events.find((e) => e.id === id);
     const formId = ev && tallyId(ev.inscription);
     if (!ev || !formId) return { title: "Inscription", html: notFound("#sorties", "Agenda", "Inscription") };
+    if (!isPast(ev) && membersOnly(ev)) {
+      return { title: ev.titre, html: `${back(link("sortie", ev.id), ev.titre)}<p class="empty">Les réservations sont pour l'instant réservées aux membres du club. Elles seront ouvertes à tous à partir du ${esc(longDate(D.encart.public_le))}.</p>` };
+    }
     if (isPast(ev)) {
       return { title: ev.titre, html: `${back(link("sortie", ev.id), ev.titre)}<p class="empty">Les inscriptions à cette sortie sont closes : elle a eu lieu le ${esc(longDate(ev.date))}.</p>` };
     }
